@@ -21,13 +21,13 @@ Hecha por [@dakexplica](https://www.tiktok.com/@dakexplica) · Gratis.
 **Con Claude Code**, pega esto:
 
 ```
-Instala la skill dakexplica/dak-relevo-chat con `npx skills add dakexplica/dak-relevo-chat`, revisa con su Paso 0 si me falta algo (pídeme permiso antes de instalar) y cuando esté lista, pregúntame si quiero la guía.
+Instala la skill dakexplica/dak-relevo-chat con `npx skills@1.9.1 add dakexplica/dak-relevo-chat`, revisa con su Paso 0 si me falta algo (pídeme permiso antes de instalar) y cuando esté lista, pregúntame si quiero la guía.
 ```
 
 O el comando directo:
 
 ```bash
-npx skills add dakexplica/dak-relevo-chat
+npx skills@1.9.1 add dakexplica/dak-relevo-chat
 ```
 
 **En el chat normal de Claude** (claude.ai o la app, pestaña Chat): descarga el `.zip` de la última versión (Releases, a la derecha). En Claude, **Configuración → Capacidades** → enciende **Crear y editar archivos**; luego **Personalizar → Skills → + → Subir una skill** y elige el .zip. Ahí no te avisa sola: te deja la nota lista para pegar en el chat nuevo.
@@ -35,7 +35,7 @@ npx skills add dakexplica/dak-relevo-chat
 ## Actualizaciones
 Esta skill **no se actualiza sola**, pero te avisa. Cuando empiezas a usarla, mira (en silencio, máximo una vez al día) si hay una versión nueva en este repositorio. **Si no la hay, no dice nada.** Si la hay, al final de lo que le pediste te avisa en una línea y te pregunta si la actualiza; si dices «ahora no», no vuelve a mencionar esa versión. Nunca descarga nada sin tu permiso. Lo que cambia en cada versión está en [CHANGELOG.md](CHANGELOG.md).
 
-También puedes actualizarla tú cuando quieras: dile a Claude «actualiza la skill dak-relevo-chat» o vuelve a correr `npx skills add dakexplica/dak-relevo-chat`, o descarga el `.zip` más reciente en **Releases**.
+También puedes actualizarla tú cuando quieras: dile a Claude «actualiza la skill dak-relevo-chat» o vuelve a correr `npx skills@1.9.1 add dakexplica/dak-relevo-chat`, o descarga el `.zip` más reciente en **Releases**.
 
 ## Úsala
 
