@@ -10,7 +10,7 @@ Cuando un chat crece, cada mensaje vuelve a leer todo lo anterior: el trabajo se
 
 La clave: casi todo lo que el chat nuevo necesita **ya existe fuera de este chat**. El `CLAUDE.md` y el archivo de estado del proyecto (`ESTADO-ACTUAL.md`, `PROGRESO.md`, `README`…) se leen en cada chat nuevo. Así que la nota de relevo solo lleva lo que **únicamente vive en este chat**. Por eso es corta, y entre más corta, más barato arranca el chat nuevo.
 
-**Habla en español claro, sin tecnicismos**, y tutea. Las rutas de abajo usan `<skill>` = la carpeta donde está instalada esta skill (normalmente `~/.claude/skills/dak-relevo-chat`). `<carpeta>` = la carpeta de trabajo de este chat.
+**Habla en español claro, sin tecnicismos**, y tutea. Las rutas de abajo usan `<skill>` = la carpeta donde está instalada esta skill (normalmente `~/.claude/skills/dak-relevo-chat`). `<carpeta>` = la carpeta de trabajo de este chat. **En Windows**, si `python3` no existe, usa `python` (o `py`) en todos los comandos.
 
 ## Primera vez · Paso 0 y mini guía
 
@@ -24,10 +24,14 @@ Revisa Python y los dos avisos automáticos, que son **opcionales** (la skill fu
 - **Medidor:** en cada mensaje mide en silencio cuánto pesa el chat y, al pasar un nivel, te pide que ofrezcas el relevo.
 - **Arranque automático:** cuando se abre un chat nuevo en esa carpeta, recoge solo la nota de relevo.
 
-Si faltan, explícalos en una frase cada uno y **pide permiso antes de instalar**: tocan la configuración de Claude Code (`~/.claude/settings.json`); se guarda un respaldo antes y se quitan con `relevo.py desinstalar`. Con su sí: `python3 <skill>/scripts/relevo.py instalar`. Funcionan desde el siguiente mensaje (el arranque automático, desde el siguiente chat). Si dice que no, sigue: la skill funciona igual cuando la pida. **En la app de Claude (claude.ai)** no hay avisos automáticos ni archivos: sáltate el Paso 0 y usa el modo "app de Claude" del paso 4.
+Si faltan, explícalos en una frase cada uno y **pide permiso antes de instalar**: tocan la configuración de Claude Code (`~/.claude/settings.json`, o la carpeta de `CLAUDE_CONFIG_DIR` si la persona la cambió); se guarda un respaldo antes, no se toca ningún otro aviso que ya tenga y se quitan con `relevo.py desinstalar`. Con su sí: `python3 <skill>/scripts/relevo.py instalar`. El medidor funciona desde el siguiente mensaje; el arranque automático, desde el siguiente chat. Si dice que no, sigue: la skill funciona igual cuando la pida.
+
+- **No hay Python** (`python3` y `python` no existen): explícale en una frase que la skill lo usa para medir el chat y guardar las notas, y pide permiso antes de instalarlo. Mac: `xcode-select --install` (sale una ventana de Apple, gratis). Windows: `winget install Python.Python.3.12` o python.org (marcar «Add to PATH»). Sin Python, la skill igual funciona a mano: escribes la nota con tus herramientas en `~/.claude/relevos/<proyecto>.md` y sin números de peso (no los inventes).
+- **`settings.json` mal escrito:** el script no lo toca. Díselo en una frase y sigue sin avisos automáticos.
+- **En la app de Claude (claude.ai o la del celular)** no hay avisos automáticos ni archivos entre chats: sáltate el Paso 0 y usa el modo "app de Claude" del paso 4.
 
 **La mini guía (solo se ofrece una vez).** Al empezar, revisa si `~/.dakexplica/dak-relevo-chat.json` tiene `"guia_ofrecida": true`:
-- **Si no**, es la primera vez. **Excepción (piensa como alguien nuevo): si te pidieron un relevo directo y su chat sí pesa, NO lo frenes con la guía:** haz el relevo primero y ofrece la guía al final, en el chat nuevo (en el brief: «al final de tu primer mensaje, ofrece la guía con botones»). En los demás casos (acaba de instalarla, la abre para conocerla, o su chat está ligero), antes de cualquier otra cosa ofrécela **con botones y todo lo importante dentro de la pregunta** (en la app, el texto previo a un botón se resume):
+- **Si no**, es la primera vez. **Excepción (piensa como alguien nuevo): si te pidieron un relevo directo y su chat sí pesa, NO lo frenes con la guía:** haz el relevo primero y ofrece la guía al final, en el chat nuevo: guarda `"pendiente": "ofrecer-guia"` en ese archivo (así el arranque automático se lo recuerda al chat nuevo, también tras un `/clear`) y, en la app de escritorio, ponlo también en el brief («al final de tu primer mensaje, ofrece la guía con botones y quita `pendiente`»). En los demás casos (acaba de instalarla, la abre para conocerla, o su chat está ligero), antes de cualquier otra cosa ofrécela **con botones y todo lo importante dentro de la pregunta** (en la app, el texto previo a un botón se resume):
   - Pregunta: "Es la primera vez que usas Relevo de chat. ¿Quieres que te enseñe rápido a usarla y sacarle el mayor provecho? Son unos 5 min."
   - **Sí, enséñame (5 min)**: "3 pasos cortos: lo dejo listo, haces tu primer relevo y ves cómo te avisa solo"
   - **No, úsala directo**: "hago lo que me pediste; la guía la abres cuando quieras con «ábreme la guía del relevo»"
@@ -35,6 +39,7 @@ Si faltan, explícalos en una frase cada uno y **pide permiso antes de instalar*
 
   Luego guarda `"guia_ofrecida": true` en ese archivo (crea la carpeta si hace falta; no borres lo que ya tenga). Con **Sí**: abre `guia/leccion-1.md` y síguela. Con **No**: haz directo lo que pidió (si te pidió un relevo, hazlo); si solo instaló, dile en una línea cómo usarla («Usando la skill dak-relevo-chat, haz el relevo»).
 - **Si ya está**, no vuelvas a preguntar.
+- **En la app de Claude (claude.ai)** ese archivo no sobrevive entre chats: ofrece la guía solo si la persona acaba de instalar la skill, si lo pide o si se atora; nunca en cada chat.
 - Frases que abren la guía siempre: «ábreme la guía del relevo», «empieza la guía» (si esta skill es la que se está usando), «retoma la guía» (donde se quedó, campo `leccion`), «guía lección 2», «sal de la guía».
 - **Antes de cada lección lee `guia/estilo.md`.** Cada lección es un guion para Claude (lo que dices, **ACCIÓN** y **ALTO**). Nunca sigas sin que la persona conteste.
 
@@ -55,7 +60,7 @@ Si estás a media tarea, termina el paso que estás haciendo o déjalo en un pun
 
 ### 0. ¿De verdad hace falta? (piensa como alguien nuevo)
 
-Corre `python3 <skill>/scripts/relevo.py peso "<carpeta>"`. Si sale `LIGERO:` y no estás en la guía, **no hagas el relevo a ciegas**: dilo con números y pregunta con botones: *"Tu chat todavía está ligero (~30 mil por respuesta, casi lo mismo que uno nuevo), así que ahorita no ahorras nada. ¿Lo hago igual para que veas cómo funciona?"* · **Sí, hazlo igual** · **No, cuando pese**. Si la persona insiste o quiere cambiar de tema en un chat limpio, hazlo.
+Corre `python3 <skill>/scripts/relevo.py peso "<carpeta>"`. Usa SOLO los números que imprime; si dice `sin medir`, no inventes ninguno. Si sale `LIGERO:` y no estás en la guía, **no hagas el relevo a ciegas**: dilo con números y pregunta con botones: *"Tu chat todavía está ligero (~30 mil por respuesta, casi lo mismo que uno nuevo), así que ahorita no ahorras nada. ¿Lo hago igual para que veas cómo funciona?"* · **Sí, hazlo igual** · **No, cuando pese**. Si la persona insiste o quiere cambiar de tema en un chat limpio, hazlo.
 
 ### 1. Prepara
 
@@ -63,7 +68,7 @@ Corre `python3 <skill>/scripts/relevo.py peso "<carpeta>"`. Si sale `LIGERO:` y 
 python3 <skill>/scripts/relevo.py preparar "<carpeta>"
 ```
 
-Te dice: `NOTA:` dónde va la nota (una por proyecto, en `~/.claude/relevos/<proyecto>.md`, fuera del proyecto a propósito: no se cuela en git), `ANTERIOR:` si ya había una (la copia sola al historial, las últimas 10 por proyecto) `PESO:` cuántos tokens vuelve a leer cada respuesta y `NUEVO:` con cuántos arranca uno nuevo. Guarda esos números para el cierre.
+Te dice: `NOTA:` dónde va la nota (una por proyecto, en `~/.claude/relevos/<proyecto>.md`, fuera del proyecto a propósito: no se cuela en git; si otro proyecto con el mismo nombre ya tiene nota, usa `<proyecto>-<código>.md` para no pisarla), `ANTERIOR:` si ya había una (la copia sola al historial: se guardan las 10 anteriores más la actual), `PESO:` cuántos tokens vuelve a leer cada respuesta y `NUEVO:` con cuántos arranca uno nuevo. Guarda esos números para el cierre. (Si el medidor lo había ofrecido, hacer el relevo cuenta como «sí»: aprende que avisó a buen tiempo.)
 
 ### 2. Escribe la nota
 
@@ -109,7 +114,7 @@ Según dónde estés:
 
 **a) App de escritorio de Claude (existe la herramienta para iniciar sesiones, `mcp__ccd_session__start_session`; si está diferida, cárgala con ToolSearch junto con `mcp__ccd_session_mgmt__get_session`, `mcp__ccd_session_mgmt__detach_session` y `mcp__ccd_session_mgmt__archive_session`, en UNA sola búsqueda):**
 1. Averigua el id de este chat: `get_session` con `"self"`.
-2. `start_session` con: `initiation` `"user_asked"` · **`context` `"fresh"`, siempre** (nunca `"fork"`: copia toda la conversación, que es justo el peso del que huimos) · `use_worktree` `false` (misma carpeta) · `title` `<Proyecto> — <tema>` · `model` solo si la persona pidió otro. Brief:
+2. `start_session` con: `initiation` `"user_asked"` · **`context` `"fresh"`, siempre** (nunca `"fork"`: copia toda la conversación, que es justo el peso del que huimos) · `use_worktree` `false` (misma carpeta) · `title` `<Proyecto> — <tema>` (menos de 60 caracteres) · `model` solo si la persona pidió otro · **`prompt` y `background`, los dos (sin `background` la app se niega a abrirlo)**. `background` (mínimo 80 caracteres): «Relevo de chat: este trabajo viene de otro chat que se puso pesado. Todo lo que necesitas está en la nota `<ruta de la nota>` y en el CLAUDE.md y el archivo de estado del proyecto.» `prompt`:
    > Vienes de un relevo: este trabajo empezó en otro chat que se puso pesado (id `<id de este chat>`). Lee primero la nota de relevo `<ruta de la nota>`, luego el CLAUDE.md y el archivo de estado del proyecto. Después di en 3-5 líneas en qué van y cuál es el siguiente paso, y pregunta si arrancas. Si el chat anterior sigue abierto (revísalo con `get_session`), termina ese primer mensaje con una línea: «El chat anterior sigue abierto; si quieres lo archivo desde aquí, dime «archívalo»». Con eso, archívalo con `archive_session`.
 3. **En cuanto arranque, sepáralo:** `detach_session` con su id. Así no te despierta con avisos que entierran la pregunta de archivar, y si archivas este chat el nuevo no se archiva con él.
 
@@ -146,6 +151,7 @@ El medidor (`scripts/medidor.py`) mete en el contexto una línea que empieza con
 - **Al cerrar algo**, al final de esa respuesta, ofrécelo en UNA línea que **empiece con 🔄** (la marca es obligatoria: así el medidor sabe que ya lo ofreciste y deja de recordártelo). Si tienes botones o un cierre de turno con botones, úsalos: con los números dentro: *"🔄 Este chat ya está pesado: cada respuesta vuelve a leer ~300 mil tokens; uno nuevo arranca con ~60 mil. ¿Lo paso a un chat nuevo?"* · **Sí, pásalo a un chat nuevo** · **Ahora no**. Que quede claro a qué dice que sí: a pasar el trabajo a un chat nuevo sin perder nada.
 - **Si se te pasó**, el medidor te lo recuerda en el siguiente mensaje ("Sigue pendiente…"): ofrécelo en cuanto cierres algo.
 - **Una vez por aviso.** Si dice que no, no insistas: el medidor solo vuelve a avisar si el chat sube al siguiente nivel; ese segundo aviso dilo más claro.
+- **Si contestó «Ahora no» con un botón**, corre `python3 <skill>/scripts/relevo.py respuesta no "<carpeta>"` (en silencio, sin comentarlo): así aprende a esperar más la próxima vez. Si lo escribió, el medidor ya lo anotó solo. Con «Sí» no hace falta: el relevo mismo cuenta.
 - Con el sí, sigue los pasos de arriba.
 
 Todo se ajusta solo. Si alguien quiere tocarlo, en `~/.dakexplica/dak-relevo-chat.json`: `"aviso_1_pct"` (0.45), `"aviso_1_veces"` (3), `"aviso_2_pct"` (0.8), `"ventana"` (cuánto cabe; si no se pone, lo deduce: 200 mil o 1 millón), `"aprendido": {"paciencia": 0-4}` (lo que aprendió) o `"medidor": false` para apagarlo.
@@ -156,15 +162,15 @@ Si al abrir un chat ves `[dak-relevo-chat] En esta carpeta hay una nota de relev
 
 ## "¿En qué íbamos?" y el historial
 
-- «¿En qué íbamos?» / «seguimos»: `python3 <skill>/scripts/relevo.py ruta "<carpeta>"` te dice dónde está la nota (sin tocar nada); léela y resume en 3-5 líneas.
-- «¿Qué hicimos la vez pasada / la semana pasada?»: `python3 <skill>/scripts/relevo.py historial "<carpeta>"` lista las últimas 10 notas; lee las que hagan falta.
+- «¿En qué íbamos?» / «seguimos»: `python3 <skill>/scripts/relevo.py ruta "<carpeta>"` te dice dónde está la nota (sin tocar nada); léela y resume en 3-5 líneas. Si dice `NO EXISTE`, todavía no hay relevos en este proyecto: dilo en una línea y ofrece ayudarle con lo que tenga el archivo de estado (si hay).
+- «¿Qué hicimos la vez pasada / la semana pasada?»: `python3 <skill>/scripts/relevo.py historial "<carpeta>"` lista la nota actual y las 10 anteriores, de la más nueva a la más vieja; lee las que hagan falta.
 
 ## Archivos de la skill
 
 | Archivo | Para qué |
 |---|---|
-| `scripts/relevo.py` | Paso 0, instalar/quitar los avisos, preparar la nota, medir el peso, historial |
-| `scripts/medidor.py` | Aviso automático cuando el chat ya pesa (insiste hasta que se ofrece con 🔄) |
+| `scripts/relevo.py` | Paso 0, instalar/quitar los avisos, preparar la nota, medir el peso, historial, `respuesta si/no` (lo que contestó con botones) |
+| `scripts/medidor.py` | Aviso automático cuando el chat ya pesa (insiste hasta que se ofrece con 🔄; solo lee lo nuevo de cada mensaje, así que no tarda aunque el chat sea enorme) |
 | `scripts/al_abrir.py` | Arranque automático: el chat nuevo recoge la nota solo |
 | `scripts/comun.py` | Piezas compartidas (nombre del proyecto, medir un chat, configuración) |
 | `scripts/version.py` | Aviso silencioso de versión nueva (solo habla si hay una; `--omitir X` = «ahora no») |
@@ -183,3 +189,10 @@ Si al abrir un chat ves `[dak-relevo-chat] En esta carpeta hay una nota de relev
 | Usa la terminal | `/clear` y el chat nuevo recoge la nota solo (o pega una línea) |
 | Ventana de 1 millón pero aún no se sabe | El medidor no avisa antes de ~100 mil, y aprende de sus «ahora no» |
 | Sin internet | Todo funciona; el aviso de versión simplemente no dice nada |
+| Usa Windows | Los avisos se instalan con la ruta exacta de su Python (ahí `python3` suele no existir) y todo se escribe en UTF-8: el medidor avisa igual que en Mac |
+| No tiene Python | Se le explica y se pide permiso para instalarlo; si dice que no, el relevo se hace a mano, sin números |
+| Contesta la oferta con botones | «Ahora no» se anota con `relevo.py respuesta no`; el «sí» lo anota el relevo mismo |
+| Tiene dos proyectos con el mismo nombre (p. ej. dos carpetas «web») | Cada uno tiene su nota; el arranque automático nunca recoge la de otro |
+| Su configuración de Claude Code está en otra carpeta (`CLAUDE_CONFIG_DIR`) | Instala los avisos y guarda las notas ahí |
+| Su `settings.json` está mal escrito | No lo toca; la skill funciona sin avisos automáticos |
+| Un chat enorme (cientos de MB) | El medidor solo lee lo nuevo de cada mensaje: tarda centésimas de segundo |

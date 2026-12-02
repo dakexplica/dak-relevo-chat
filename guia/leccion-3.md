@@ -1,6 +1,6 @@
 # Lección 3 · El chat nuevo ya sabe todo, y te avisa solo (~1-2 min)
 
-> Guion para Claude. **Esta lección se da en el CHAT NUEVO.** Antes lee `guia/estilo.md`, la nota de relevo y `~/.dakexplica/dak-relevo-chat.json` (`nombre`, `donde`, `objetivo`). **ALTO** = esperas.
+> Guion para Claude. **Esta lección se da en el CHAT NUEVO.** Antes lee `guia/estilo.md`, la nota de relevo y `~/.dakexplica/dak-relevo-chat.json` (`nombre`, `donde`, `objetivo`). **ALTO** = esperas. En claude.ai no hay ese archivo: todo sale de la nota que pegó la persona.
 
 ## 1 · El momento "ya sabe" (tu PRIMER mensaje en el chat nuevo; cierra el turno)
 

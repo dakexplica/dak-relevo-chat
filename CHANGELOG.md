@@ -1,5 +1,16 @@
 # Qué cambió
 
+## 1.1.0
+- **Windows:** el medidor y el arranque automático ya avisan (antes se quedaban callados por los acentos y el emoji 🔄), y se instalan con la ruta exacta de tu Python.
+- **Chats enormes:** el medidor solo lee lo nuevo de cada mensaje. Antes releía todo el chat en cada mensaje (en uno de 460 MB: 1 s y casi 1 GB de memoria); ahora, centésimas de segundo.
+- **Aprende de tus botones:** si contestas «Ahora no» con un botón, también lo anota. Y ya no confunde un mensaje normal («vamos con lo siguiente», «después de eso…») con una respuesta a la oferta.
+- **Dos proyectos con el mismo nombre** (por ejemplo dos carpetas «web») ya no comparten nota: cada uno tiene la suya y el chat nuevo nunca recoge la de otro.
+- En la app de escritorio, Claude ya sabe todo lo que la app pide para abrir el chat nuevo (antes el primer intento podía fallar).
+- «¿Qué hicimos la vez pasada?» incluye la nota actual; «¿en qué íbamos?» dice claro si todavía no hay ninguna.
+- Si pides tu primer relevo con el chat pesado y usas la terminal, la guía se ofrece en el chat nuevo también después de `/clear`.
+- Respeta `CLAUDE_CONFIG_DIR`, no toca un `settings.json` mal escrito (tampoco al desinstalar) y guarda respaldo también al quitar los avisos.
+- Si falta Python, te explica cómo ponerlo gratis (con tu permiso).
+
 ## 1.0.3
 - Si pides un relevo y tu chat todavía está ligero, te lo dice con números y te pregunta si lo hace igual.
 - La guía en un chat recién abierto: avisa «ya sé que no está pesado» y te enseña cómo funciona con un relevo de práctica.

@@ -1,6 +1,6 @@
 {
   "skill": "dak-relevo-chat",
   "repo": "dakexplica/dak-relevo-chat",
-  "version": "1.0.3",
-  "novedades": "Piensa como alguien nuevo: si tu chat aún está ligero te lo dice, la guía funciona en un chat vacío y no te frena con la guía si pides un relevo."
+  "version": "1.1.0",
+  "novedades": "Ahora avisa también en Windows, no tarda nada en chats enormes, aprende de tus botones y no confunde dos proyectos que se llaman igual."
 }
