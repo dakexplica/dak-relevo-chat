@@ -1,6 +1,6 @@
 {
   "skill": "dak-relevo-chat",
   "repo": "dakexplica/dak-relevo-chat",
-  "version": "1.1.1",
-  "novedades": "El aviso de versión ahora es más transparente: solo lee la versión publicada en el GitHub de @dakexplica y no manda ningún dato tuyo. Y de la 1.1: avisa también en Windows y no tarda nada en chats enormes."
+  "version": "1.2.0",
+  "novedades": "Se adapta al autocompactado nuevo de Claude Code (cerca de 400 mil tokens): te avisa antes de que tu chat se resuma solo, también a media tarea, y vuelve a avisar después de cada compactación."
 }

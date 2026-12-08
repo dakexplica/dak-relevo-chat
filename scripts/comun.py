@@ -21,15 +21,21 @@ PROYECTOS = os.path.join(CLAUDE, "projects")
 CONFIG = os.path.join(CASA, ".dakexplica", "dak-relevo-chat.json")
 HISTORIAL_MAX = 10  # notas viejas que se guardan por proyecto (más la actual)
 
-# Niveles por defecto: qué tan lleno está el chat (como la barra "Contexto" de la app).
-# Nivel 1: el chat va avanzado Y cambiar ahorra de verdad en ESTA cuenta (según sus conectores).
-# Nivel 2: tope, está por compactarse. Lo que aprende de la persona («ahora no» / «sí») mueve el nivel 1.
-# Cada persona los puede cambiar en su config ("aviso_1_pct" / "aviso_2_pct" / "ventana").
-AVISO_1_PCT = 0.45   # además debe ahorrar de verdad (AVISO_1_VECES) y se ajusta con lo que aprende
-AVISO_1_VECES = 3.0  # cada mensaje cuesta 3 veces o más que en un chat nuevo de esta cuenta
-AVISO_2_PCT = 0.80   # tope de seguridad: está por compactarse
+# Los niveles se miden contra el punto donde Claude Code COMPACTA SOLO el chat (lo resume y pierde
+# detalle), no contra el tamaño máximo del modelo. Desde dic 2026 Claude Code compacta los chats de
+# 1 millón cerca de 400 mil («auto»); quien lo cambió con /autocompact compacta en otro punto, y los
+# modelos de 200 mil cerca de ~167 mil. La skill lo detecta sola (ver compacta_en).
+# Nivel 1: va a la mitad larga del camino Y cambiar ahorra de verdad en ESTA cuenta (según sus conectores).
+# Nivel 2: está por compactarse. Lo que aprende de la persona («ahora no» / «sí») mueve el nivel 1.
+# Después de cada compactación empieza un ciclo nuevo: puede volver a avisar (antes no lo hacía).
+# Cada persona los puede cambiar en su config ("aviso_1_pct" / "aviso_2_pct" / "compacta_en").
+AVISO_1_PCT = 0.55   # del punto de compactación; además debe ahorrar de verdad y se ajusta con lo que aprende
+AVISO_1_VECES = 1.5  # cada mensaje cuesta 1.5 veces o más que en un chat nuevo de esta cuenta
+AVISO_2_PCT = 0.75   # tope: está por compactarse (deja margen: una tarea larga sube 100 mil de golpe)
 MIN_CRECIMIENTO = 50_000  # un chat que arranca pesado no avisa hasta haber trabajado algo
-MIN_ACTUAL = 100_000      # nunca avisa antes de ~100 mil (si aún no se sabe si la ventana es de 200 mil o de 1 millón)
+MIN_ACTUAL = 100_000      # nunca avisa antes de ~100 mil
+COMPACTA_1M = 400_000     # «auto» de Claude Code para modelos de 1 millón (dic 2026)
+COMPACTA_200K = 167_000   # modelos de 200 mil
 MARCA = "🔄"
 
 
@@ -54,10 +60,41 @@ def decir_al_hook(evento, texto):
 
 
 def ventana(maximo_visto, cfg):
-    """Cuánto cabe en el chat: lo que diga la config o, si no, se deduce (200 mil o 1 millón)."""
+    """Cuánto cabe en el modelo (200 mil o 1 millón). Ojo: el chat se compacta ANTES (ver compacta_en)."""
     if cfg.get("ventana"):
         return int(cfg["ventana"])
     return 1_000_000 if maximo_visto and maximo_visto > 200_000 else 200_000
+
+
+def compacta_en(m, cfg):
+    """(tokens, de dónde salió) del punto donde Claude Code resume solo ESTE chat.
+    Orden: lo que puso la persona en su config · lo que avisó Claude Code en este chat («auto-compact
+    window … 408.7k») · donde ya se compactó este chat · lo aprendido en otros chats · lo normal."""
+    try:
+        if cfg.get("compacta_en"):
+            return int(cfg["compacta_en"]), "tu configuración"
+    except (TypeError, ValueError):
+        pass
+    if m.get("auto_win"):
+        return int(m["auto_win"]), "Claude Code"
+    if m.get("pre_comp"):
+        return int(m["pre_comp"]), "este chat"
+    aprendido = cfg.get("aprendido") if isinstance(cfg.get("aprendido"), dict) else {}
+    if aprendido.get("compacta_en"):
+        return int(aprendido["compacta_en"]), "tus chats anteriores"
+    grande = (m.get("maximo") or 0) > 200_000 or int(cfg.get("ventana") or 0) > 200_000
+    return (COMPACTA_1M, "lo normal hoy") if grande else (COMPACTA_200K, "lo normal (200 mil)")
+
+
+def recordar_compacta_en(valor):
+    """Guarda dónde compacta Claude Code los chats de esta persona, para los chats nuevos."""
+    if not valor:
+        return
+    cfg = leer_config()
+    aprendido = cfg.get("aprendido") if isinstance(cfg.get("aprendido"), dict) else {}
+    if aprendido.get("compacta_en") != int(valor):
+        aprendido["compacta_en"] = int(valor)
+        guardar_config({"aprendido": aprendido})
 
 
 def leer_config():
@@ -172,18 +209,49 @@ def _contexto(linea):
 
 
 def _es_compactacion(linea):
+    """None si no es compactación; si sí, (es_automatica, tokens que tenía justo antes)."""
     if b"compact_boundary" not in linea:
-        return False
+        return None
     try:
         j = json.loads(linea)
     except ValueError:
-        return False
-    return j.get("subtype") == "compact_boundary" and j.get("type") == "system"
+        return None
+    if j.get("subtype") != "compact_boundary" or j.get("type") != "system":
+        return None
+    meta = j.get("compactMetadata") if isinstance(j.get("compactMetadata"), dict) else {}
+    return meta.get("trigger") == "auto", meta.get("preTokens")
+
+
+_VENTANA_AUTO = re.compile(r"(?:to|near|a|en)\s+~?([\d.]+)\s*([kKmM])\b")
+
+
+def _aviso_ventana(linea):
+    """Tokens del aviso de Claude Code sobre dónde compacta este chat
+    («…autocompacts near 400k…», «Raised … auto-compact window from 400k to 408.7k tokens»), o None."""
+    if b"ompact" not in linea or b'"system"' not in linea:
+        return None
+    try:
+        j = json.loads(linea)
+    except ValueError:
+        return None
+    texto = str(j.get("content") or "")
+    if j.get("type") != "system" or not re.search(r"auto-?compact", texto, re.I):
+        return None
+    numeros = _VENTANA_AUTO.findall(texto)
+    if not numeros:
+        return None
+    n, u = numeros[-1]  # «from 400k to 408.7k»: vale el último
+    try:
+        return int(float(n) * (1_000_000 if u.lower() == "m" else 1000))
+    except ValueError:
+        return None
 
 
 def medir_incremental(transcript, previo=None):
     """Mide el chat leyendo SOLO lo nuevo desde la última vez (rápido aunque el chat pese cientos de MB).
-    previo/regresa: {"off", "inicial", "actual", "maximo", "comp"}."""
+    previo/regresa: {"off", "inicial", "actual", "maximo", "comp", "base", "pre_comp", "auto_win"}.
+    base = con cuánto arranca un chat nuevo de esta cuenta (lo más bajo entre el inicio y cada reinicio
+    tras compactarse); pre_comp = dónde se compactó solo; auto_win = lo que avisó Claude Code."""
     m = dict(previo or {})
     tam = os.path.getsize(transcript)
     if m.get("off", 0) > tam:  # el archivo cambió desde cero
@@ -205,10 +273,25 @@ def medir_incremental(transcript, previo=None):
                 if c:
                     if not m.get("inicial"):
                         m["inicial"] = c
+                        m["base"] = c
+                    if m.pop("recien", False):  # primer mensaje tras compactarse
+                        m["base"] = min(m.get("base") or c, c)
                     m["actual"] = c
                     m["maximo"] = max(m.get("maximo", 0), c)
-                elif _es_compactacion(linea):
+                    continue
+                comp = _es_compactacion(linea)
+                if comp:
+                    auto, antes = comp
                     m["comp"] = m.get("comp", 0) + 1
+                    m["recien"] = True
+                    m["actual"] = None  # el tamaño de antes ya no vale: se sabe en la siguiente respuesta
+                    if auto and antes:
+                        # El más alto: una compactación «mientras no estabas» puede pasar antes del tope.
+                        m["pre_comp"] = max(int(antes), m.get("pre_comp") or 0)
+                    continue
+                v = _aviso_ventana(linea)
+                if v:
+                    m["auto_win"] = v
     m["off"] = off
     return m
 
@@ -320,8 +403,11 @@ def estado_sesion(sesion):
 
 def guardar_estado_sesion(sesion, datos):
     os.makedirs(ESTADO, exist_ok=True)
-    with open(os.path.join(ESTADO, f"{sesion}.json"), "w", encoding="utf-8") as f:
+    destino = os.path.join(ESTADO, f"{sesion}.json")
+    tmp = f"{destino}.{os.getpid()}.tmp"  # atómico: el medidor puede correr en dos pasos a la vez
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(datos, f)
+    os.replace(tmp, destino)
 
 
 def _limpiar_estados():

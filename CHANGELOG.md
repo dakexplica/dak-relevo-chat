@@ -1,5 +1,13 @@
 # Qué cambió
 
+## 1.2.0
+- **Se adapta al autocompactado nuevo de Claude Code.** Desde diciembre de 2026, Claude Code resume solo los chats de 1 millón cerca de los **400 mil** tokens (antes casi al millón). El medidor esperaba al 45 % de 1 millón y el chat se compactaba antes de que avisara. Ahora mide contra el punto real donde tu chat se compacta: lo lee del aviso de Claude Code, de dónde ya se compactó o de tus chats anteriores (y respeta lo que pongas con `/autocompact`).
+- **Avisa antes:** a ~55 % del camino hasta compactarse (si ya ahorras de verdad) y otra vez a ~75 %, con margen para terminar lo que estás haciendo.
+- **Vuelve a avisar después de cada compactación.** Antes, tras el aviso fuerte, se quedaba callado para siempre en ese chat aunque se compactara 15 veces más.
+- **Mide también a media tarea** (después de cada paso de Claude): una sola tarea larga puede subir 100 mil tokens de golpe y compactar el chat antes de tu siguiente mensaje. Por eso ahora son 3 avisos automáticos: vuelve a instalarlos con «corre el Paso 0 del relevo».
+- Ya no confunde una compactación «mientras no estabas» con el punto normal, y justo después de compactarse ya no da una falsa alarma.
+- `relevo.py peso` te dice dónde compacta Claude tu chat y cuánto le falta.
+
 ## 1.1.1
 - **Aviso de versión más transparente:** solo lee el `version.json` público de esta skill en github.com/dakexplica, no manda ningún dato tuyo y lo explica al principio del script. Ya no guarda nada más que la fecha de revisión (y la versión a la que dijiste «ahora no»), sin tocar lo demás de tu archivo de ajustes. Los escáneres de seguridad ya no lo marcan como fuga de datos.
 - El comando de instalación lleva versión fija (`npx skills@1.9.1 add …`).

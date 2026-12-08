@@ -50,7 +50,7 @@ Si faltan, explícalos en una frase cada uno y **pide permiso antes de instalar*
 Casi siempre no imprime nada y entonces **no digas ni una palabra del tema**: esta revisión no existe para la persona. Solo imprime si hay una versión más nueva en el repo oficial `dakexplica/dak-relevo-chat`, así: `NUEVA 1.1.0 | qué cambió`. Revisa como máximo una vez al día y, sin internet, se calla.
 
 Si imprimió una línea `NUEVA …`: haz primero el trabajo que te pidieron y, **al final de tu respuesta, en una sola línea**, avisa («Por cierto: hay una versión nueva de Relevo de chat (1.1.0: qué cambió). ¿La actualizo?») con botones **Sí, actualízala** / **Ahora no** (si no existe la herramienta de botones: «responde 1 o 2»).
-- **Sí:** dile en una frase qué vas a hacer y actualiza solo desde el repo oficial. Con Claude Code: si `<skill>` está en `~/.claude/skills/`, `npx -y skills@1.9.1 add dakexplica/dak-relevo-chat -g -y --agent claude-code`; si está dentro de un proyecto, el mismo comando sin `-g`, desde la carpeta del proyecto. Luego confirma con `python3 <skill>/scripts/version.py --estado` que ya dice la versión nueva. **Si `<skill>` tiene una carpeta `.git`, es la copia de quien la creó: nunca actualices encima.** Si eso no se puede o la instalaron con el .zip en la app de Claude: dile que descargue el `.zip` nuevo en github.com/dakexplica/dak-relevo-chat/releases y lo suba en Configuración → Capacidades → Skills. Nunca instales ni descargues otra cosa.
+- **Sí:** dile en una frase qué vas a hacer y actualiza solo desde el repo oficial. Con Claude Code: si `<skill>` está en `~/.claude/skills/`, `npx -y skills@1.9.1 add dakexplica/dak-relevo-chat -g -y --agent claude-code`; si está dentro de un proyecto, el mismo comando sin `-g`, desde la carpeta del proyecto. Luego confirma con `python3 <skill>/scripts/version.py --estado` que ya dice la versión nueva y corre `python3 <skill>/scripts/relevo.py paso0`: si una versión nueva trae un aviso automático que aún no está (la 1.2 agregó el medidor a media tarea), dilo en una frase y, con su permiso, `relevo.py instalar` (deja los que ya tenía). **Si `<skill>` tiene una carpeta `.git`, es la copia de quien la creó: nunca actualices encima.** Si eso no se puede o la instalaron con el .zip en la app de Claude: dile que descargue el `.zip` nuevo en github.com/dakexplica/dak-relevo-chat/releases y lo suba en Configuración → Capacidades → Skills. Nunca instales ni descargues otra cosa.
 - **Ahora no:** corre `python3 <skill>/scripts/version.py --omitir <versión>` y no vuelvas a mencionar esa versión (sí la siguiente).
 - **Nunca interrumpas una guía ni un relevo en curso con este aviso.** En un relevo, la pregunta de archivar va primero; el aviso de versión, si hay, en el chat nuevo o en el siguiente uso.
 
@@ -144,7 +144,9 @@ Sin herramienta de botones: la misma pregunta como **última línea de tu mensaj
 
 El medidor (`scripts/medidor.py`) mete en el contexto una línea que empieza con `[medidor dak-relevo-chat]`. La persona no la ve; es para ti. Tú decides **cuándo** decirlo, pero **siempre lo dices**:
 
-- **Decide como una persona, no con un número fijo.** Avisa cuando se juntan dos cosas: el chat ya va avanzado (≈45 % de su espacio, como la barra "Contexto" de la app) **y** cambiar ahorra de verdad en ESA cuenta: cada mensaje cuesta 3 veces o más que en un chat nuevo de esa misma persona (alguien con muchos conectores arranca pesado y le conviene más tarde; alguien ligero, antes). **Aprende de la persona:** cada «ahora no» hace que la siguiente vez espere más; cada «sí» lo regresa. Y un tope de seguridad: al 80 % (o si ya se compactó) avisa siempre, porque está por resumirse solo y perder detalle. Un chat que apenas empezó a trabajar no avisa.
+- **Lo que mide: cuánto falta para que Claude Code compacte el chat solo.** Claude Code resume solo los chats largos ("compacta"): desde diciembre de 2026 lo hace cerca de **400 mil tokens** en los chats de 1 millón (para gastar menos), cerca de ~167 mil en los de 200 mil, o donde la persona lo haya puesto con `/autocompact`; y si dejas un chat grande sin tocar cerca de una hora, también lo puede compactar "mientras no estabas". Al compactar, Claude escribe un resumen a su manera y **se pierden detalles** (y en un chat que se compacta muchas veces, es un resumen de un resumen). El medidor detecta solo ese punto (por el aviso de Claude Code, por dónde ya se compactó ese chat o por los chats anteriores) y avisa **antes** de llegar.
+- **Decide como una persona, no con un número fijo.** Avisa cuando se juntan dos cosas: el chat ya recorrió más de la mitad del camino hasta compactarse (≈55 %) **y** cambiar ahorra de verdad en ESA cuenta (cada mensaje cuesta 1.5 veces o más que en un chat nuevo de esa misma persona: alguien con muchos conectores arranca pesado; alguien ligero ahorra muchísimo más). Segundo aviso al ≈75 %: está por compactarse. **Después de cada compactación empieza de nuevo** y vuelve a avisar en el siguiente tramo. **Aprende de la persona:** cada «ahora no» hace que la siguiente vez espere más; cada «sí» lo regresa. Un chat que apenas empezó a trabajar no avisa.
+- **También mide a media tarea** (después de cada paso tuyo), porque una sola tarea larga puede subir 100 mil tokens de golpe y compactarse antes del siguiente mensaje de la persona. Si el aviso te llega a media tarea, no la sueltes: termínala o busca un punto de corte limpio y ofrécelo ahí.
 - **No lo ofrezcas por tu cuenta** si el medidor está instalado: él decide cuándo; tú, el momento exacto.
 - **Un relevo por fase, no varios para el mismo tema.** Si lo que sigue es parte de la misma tarea y aún cabe, espera a terminarla. El mejor momento: acabas de cerrar algo, o la persona cambia de tema o de fase.
 - **Nunca a media tarea.** Termina lo que estás haciendo.
@@ -154,7 +156,9 @@ El medidor (`scripts/medidor.py`) mete en el contexto una línea que empieza con
 - **Si contestó «Ahora no» con un botón**, corre `python3 <skill>/scripts/relevo.py respuesta no "<carpeta>"` (en silencio, sin comentarlo): así aprende a esperar más la próxima vez. Si lo escribió, el medidor ya lo anotó solo. Con «Sí» no hace falta: el relevo mismo cuenta.
 - Con el sí, sigue los pasos de arriba.
 
-Todo se ajusta solo. Si alguien quiere tocarlo, en `~/.dakexplica/dak-relevo-chat.json`: `"aviso_1_pct"` (0.45), `"aviso_1_veces"` (3), `"aviso_2_pct"` (0.8), `"ventana"` (cuánto cabe; si no se pone, lo deduce: 200 mil o 1 millón), `"aprendido": {"paciencia": 0-4}` (lo que aprendió) o `"medidor": false` para apagarlo.
+Todo se ajusta solo. Si alguien quiere tocarlo, en `~/.dakexplica/dak-relevo-chat.json`: `"aviso_1_pct"` (0.55 del camino hasta compactarse), `"aviso_1_veces"` (1.5), `"aviso_2_pct"` (0.75), `"compacta_en"` (en cuántos tokens compacta Claude Code sus chats, si no quiere que lo detecte solo), `"aprendido"` (lo que aprendió: `paciencia` 0-4 y `compacta_en`) o `"medidor": false` para apagarlo.
+
+**Si preguntan por el "autocompactado" de Claude Code** (sale un aviso de que ahora compacta cerca de 400 mil en vez de 1 millón, o "Compacted using a summary written while you were away"): explícalo en 2 líneas (Claude resume solo el chat para gastar menos; el resumen lo escribe él y pierde detalles) y que la skill se adapta sola: avisa antes de ese punto para que el trabajo pase a un chat nuevo con una nota ordenada, en vez de un resumen automático. No hace falta cambiar nada; si alguien quiere que Claude compacte más tarde o más temprano, es `/autocompact` (Claude Code) y el medidor lo detecta.
 
 ## Cuando aparece el aviso de arranque (automático)
 
@@ -170,7 +174,7 @@ Si al abrir un chat ves `[dak-relevo-chat] En esta carpeta hay una nota de relev
 | Archivo | Para qué |
 |---|---|
 | `scripts/relevo.py` | Paso 0, instalar/quitar los avisos, preparar la nota, medir el peso, historial, `respuesta si/no` (lo que contestó con botones) |
-| `scripts/medidor.py` | Aviso automático cuando el chat ya pesa (insiste hasta que se ofrece con 🔄; solo lee lo nuevo de cada mensaje, así que no tarda aunque el chat sea enorme) |
+| `scripts/medidor.py` | Aviso automático antes de que Claude Code compacte el chat (al escribir y a media tarea; insiste hasta que se ofrece con 🔄; solo lee lo nuevo, así que no tarda aunque el chat sea enorme) |
 | `scripts/al_abrir.py` | Arranque automático: el chat nuevo recoge la nota solo |
 | `scripts/comun.py` | Piezas compartidas (nombre del proyecto, medir un chat, configuración) |
 | `scripts/version.py` | Aviso silencioso de versión nueva (solo habla si hay una; `--omitir X` = «ahora no») |
@@ -187,7 +191,10 @@ Si al abrir un chat ves `[dak-relevo-chat] En esta carpeta hay una nota de relev
 | No da permiso para los avisos automáticos | Funciona cuando la pide; la guía le enseña a decir «relevo» |
 | Usa claude.ai (sin archivos) | Nota completa para copiar y pegar en un chat nuevo; sin avisos automáticos |
 | Usa la terminal | `/clear` y el chat nuevo recoge la nota solo (o pega una línea) |
-| Ventana de 1 millón pero aún no se sabe | El medidor no avisa antes de ~100 mil, y aprende de sus «ahora no» |
+| Claude Code compacta solo cerca de 400 mil (lo normal desde dic 2026), o donde la persona lo puso con `/autocompact` | El medidor lo detecta solo y avisa antes (≈55 % y ≈75 % del camino) |
+| Un chat que ya se compactó varias veces | Vuelve a avisar en cada tramo (antes, tras el aviso fuerte se quedaba callado para siempre) |
+| Una sola tarea larga que sube 100 mil tokens de golpe | También mide a media tarea; Claude lo ofrece al llegar a un punto de corte limpio |
+| Lo compactaron «mientras no estabas» (chat grande sin tocar ~1 hora) | Lo cuenta como compactación y no se confunde con el punto normal |
 | Sin internet | Todo funciona; el aviso de versión simplemente no dice nada |
 | Usa Windows | Los avisos se instalan con la ruta exacta de su Python (ahí `python3` suele no existir) y todo se escribe en UTF-8: el medidor avisa igual que en Mac |
 | No tiene Python | Se le explica y se pide permiso para instalarlo; si dice que no, el relevo se hace a mano, sin números |

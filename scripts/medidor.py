@@ -55,9 +55,16 @@ def main():
     ruta = entrada.get("transcript_path")
     sesion = entrada.get("session_id") or "sin-id"
     carpeta = entrada.get("cwd") or os.getcwd()
+    # Corre en dos momentos: cuando la persona escribe (UserPromptSubmit) y después de cada paso de Claude
+    # (PostToolUse), porque una sola tarea larga puede subir 100 mil tokens y compactarse antes del siguiente mensaje.
+    evento = entrada.get("hook_event_name") or "UserPromptSubmit"
+    durante = evento == "PostToolUse"
+    if durante and entrada.get("agent_id"):
+        return  # pasos de un subagente: no son el chat principal
     if not ruta or not os.path.exists(ruta):
         return
-    comun.recordar_carpeta(carpeta, sesion, ruta)
+    if not durante:
+        comun.recordar_carpeta(carpeta, sesion, ruta)
 
     cfg = comun.leer_config()
     if cfg.get("medidor") is False:  # la persona lo apagó
@@ -70,26 +77,39 @@ def main():
     if not inicial or not actual:
         comun.guardar_estado_sesion(sesion, est)
         return
-    crecimiento = max(actual - inicial, 0)
-    cabe = comun.ventana(m.get("maximo"), cfg)
-    lleno = actual / cabe
-    # Cuántas veces más cuesta cada mensaje aquí que en un chat nuevo DE ESTA CUENTA
-    # (la base cambia mucho según los conectores y herramientas de cada quien).
-    veces = actual / inicial
+    # Con cuánto arranca un chat nuevo DE ESTA CUENTA (cambia mucho según conectores y herramientas).
+    base = m.get("base") or inicial
+    crecimiento = max(actual - base, 0)
+    # Se mide contra el punto donde Claude Code compacta SOLO este chat (hoy, ~400 mil en los de 1 millón).
+    tope, _fuente = comun.compacta_en(m, cfg)
+    if m.get("auto_win") or m.get("pre_comp"):
+        comun.recordar_compacta_en(m.get("auto_win") or m.get("pre_comp"))
+    lleno = actual / tope
+    veces = actual / base
+    # Cada compactación abre un ciclo nuevo: puede volver a avisar (antes se quedaba callado para siempre).
+    if est.get("ciclo", 0) != comp:
+        est.update({"ciclo": comp, "nivel": 0, "ofrecido": False})
     aprendido = cfg.get("aprendido") if isinstance(cfg.get("aprendido"), dict) else {}
     paciencia = int(aprendido.get("paciencia", 0))  # sube con cada «ahora no», baja con cada «sí»
-    p1 = min(float(cfg.get("aviso_1_pct") or comun.AVISO_1_PCT) + 0.08 * paciencia, 0.78)
-    v1 = float(cfg.get("aviso_1_veces") or comun.AVISO_1_VECES) + 0.5 * paciencia
+    p1 = min(float(cfg.get("aviso_1_pct") or comun.AVISO_1_PCT) + 0.06 * paciencia, 0.80)
+    v1 = float(cfg.get("aviso_1_veces") or comun.AVISO_1_VECES) + 0.3 * paciencia
     p2 = float(cfg.get("aviso_2_pct") or comun.AVISO_2_PCT)
     trabajo = crecimiento >= comun.MIN_CRECIMIENTO and actual >= comun.MIN_ACTUAL
     nivel = 0
-    if (trabajo and veces >= v1 and lleno >= p1) or comp >= 1:
-        nivel = 1  # ya conviene: cambiar ahorra de verdad y el chat va avanzado
-    if (trabajo and lleno >= p2) or comp >= 2:
+    if trabajo and veces >= v1 and lleno >= p1:
+        nivel = 1  # ya conviene: cambiar ahorra de verdad y falta poco para que se compacte
+    if trabajo and lleno >= p2:
         nivel = 2  # tope: está por compactarse (resumirse solo y perder detalle)
 
-    prompt = entrada.get("prompt") or ""
-    oferta, contesta = comun.oferta_ultima(ruta, prompt)
+    if durante:
+        # A media tarea solo se avisa al subir de nivel (nada de recordatorios en cada paso).
+        if nivel <= est.get("nivel", 0):
+            comun.guardar_estado_sesion(sesion, est)
+            return
+        prompt, oferta, contesta = "", None, False
+    else:
+        prompt = entrada.get("prompt") or ""
+        oferta, contesta = comun.oferta_ultima(ruta, prompt)
     respuesta = clasificar(prompt) if contesta else None
 
     # Contestó a la oferta escribiendo: aprende (una vez por oferta) y ya no recuerda nada.
@@ -116,19 +136,20 @@ def main():
         comun.guardar_estado_sesion(sesion, est)
         if ya:
             return
+        dato = (f"va en {comun.miles(actual)} tokens por respuesta y Claude Code lo resume solo (compacta) cerca de "
+                f"{comun.miles(tope)}: va al {round(lleno * 100)} %. Uno nuevo de esta cuenta arrancaría con "
+                f"{comun.miles(base)}, o sea {veces:.1f} veces menos por respuesta")
         if comp:
-            dato = (f"se ha compactado {comp} {'vez' if comp == 1 else 'veces'} "
-                    f"(cada respuesta vuelve a leer {comun.miles(actual)} tokens; uno nuevo de esta cuenta "
-                    f"arrancaría con {comun.miles(inicial)})")
-        else:
-            dato = (f"está {round(lleno * 100)} % lleno ({comun.miles(actual)} de {comun.miles(cabe)}): "
-                    f"cada respuesta vuelve a leer {comun.miles(actual)} tokens y uno nuevo de esta cuenta arrancaría con "
-                    f"{comun.miles(inicial)}, o sea {veces:.1f} veces menos")
-        fuerza = ("Ya está muy lleno y pronto se va a compactar (resumir solo y perder detalle): ofrécelo en "
-                  "cuanto cierres lo que estás haciendo, explicando en una línea que aquí cada mensaje gasta "
-                  "varias veces más tokens que en un chat nuevo. " if nivel == 2 else "")
+            dato += (f". Ya se compactó {comp} {'vez' if comp == 1 else 'veces'}: cada resumen automático pierde "
+                     "detalle, y un resumen de un resumen todavía más")
+        fuerza = ("Está a punto de compactarse solo: ofrécelo en cuanto cierres lo que estás haciendo, explicando "
+                  "en una línea que si se compacta, Claude resume la conversación a su manera y se pueden perder "
+                  "detalles; el relevo deja una nota ordenada y arranca limpio. " if nivel == 2 else "")
+        if durante:
+            fuerza += ("(Este aviso llegó a media tarea: no la sueltes; si te falta mucho, busca un punto de corte "
+                       "limpio pronto y ofrécelo ahí.) ")
         comun.decir_al_hook(
-            "UserPromptSubmit",
+            evento,
             f"[medidor dak-relevo-chat] Este chat ya {dato}. {fuerza}"
             "Con criterio: no cortes lo que estás haciendo, y si lo que sigue es parte de la MISMA tarea "
             "(y aún cabe), espera a terminarla: un relevo por fase, no varios para el mismo tema. Cuando "

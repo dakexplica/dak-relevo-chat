@@ -2,7 +2,7 @@
 
 ¿Tus chats largos con Claude te gastan tokens, se ponen lentos o se le olvidan cosas? Es porque **cada vez que Claude responde vuelve a leer todo el chat**: entre más largo, más tokens gasta cada mensaje. Esta skill pasa tu trabajo a un **chat nuevo y limpio** sin perder el hilo: deja una nota de relevo corta (solo lo que importa), abre el chat nuevo y ese chat arranca sabiendo exactamente en qué ibas.
 
-- **Medidor inteligente:** mide qué tan lleno está tu chat y cuánto ahorrarías en TU cuenta (según tus conectores), aprende de tus «ahora no» y te avisa solo cuando de verdad conviene: al cerrar algo, nunca a media tarea, y con números ("cada respuesta vuelve a leer ~300 mil tokens; uno nuevo arranca con ~60 mil. ¿Lo paso a un chat nuevo?"). No tarda nada aunque tu chat sea enorme.
+- **Te avisa antes de que Claude "compacte" tu chat:** Claude Code ya resume solo los chats largos (desde diciembre de 2026, cerca de los 400 mil tokens) y en ese resumen automático se pierden detalles. El medidor sabe dónde lo hace en TU cuenta, mide cuánto ahorrarías (según tus conectores), aprende de tus «ahora no» y te avisa antes, al cerrar algo y con números ("cada respuesta vuelve a leer ~300 mil tokens; uno nuevo arranca con ~60 mil. ¿Lo paso a un chat nuevo?"). Mide también durante las tareas largas y vuelve a avisar después de cada compactación. No tarda nada aunque tu chat sea enorme.
 - **Arranque automático:** el chat nuevo recoge la nota solo, aunque lo abras a mano o uses `/clear`.
 - **Historial:** guarda las últimas 10 notas de cada proyecto (cada proyecto la suya, aunque dos se llamen igual). Pregunta «¿qué hicimos la vez pasada?».
 - En la app de escritorio abre el chat nuevo y te pregunta con botones si archiva el viejo.
@@ -49,7 +49,8 @@ También entiende «relevo», «cambiemos de chat» o «este chat ya está pesad
 La skill es gratis. Corre en tu compu y no usa internet (solo mira una vez al día, en silencio, si hay una versión nueva). Al contrario: te **ahorra** plan, porque cada mensaje en un chat nuevo cuesta mucho menos que en uno largo.
 
 ## ¿Algo falla?
-- **No me avisa solo:** dile a Claude «corre el Paso 0 del relevo» y acepta instalar los avisos. Avisa cuando el chat ya va avanzado (no antes de ~100 mil tokens), así que en un chat corto es normal que no diga nada.
+- **No me avisa solo:** dile a Claude «corre el Paso 0 del relevo» y acepta instalar los avisos (si venías de la 1.1, vuelve a instalarlos: ahora son 3). Avisa cuando el chat ya recorrió más de la mitad del camino hasta compactarse (nunca antes de ~100 mil tokens), así que en un chat corto es normal que no diga nada.
+- **Claude me dijo que ahora compacta cerca de 400 mil en vez de 1 millón:** es normal (Claude Code lo cambió en diciembre de 2026 para gastar menos). No tienes que hacer nada: la skill lo detecta sola y te avisa antes de ese punto.
 - **En Windows dice que no encuentra `python3`:** dile a Claude «usa python en vez de python3» y vuelve a correr el Paso 0: los avisos se instalan con la ruta exacta de tu Python.
 - **Me avisa muy pronto o muy tarde:** dile «ahora no» cuando te lo ofrezca: aprende y la próxima vez espera más (y si dices que sí, sabe que iba bien). También se ajusta a mano en `~/.dakexplica/dak-relevo-chat.json`, o pon `"medidor": false` para apagarlo.
 - **Quitar los avisos:** dile a Claude «quita los avisos del relevo» (o corre `python3 ~/.claude/skills/dak-relevo-chat/scripts/relevo.py desinstalar`). Antes guarda un respaldo de tu configuración.

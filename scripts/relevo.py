@@ -45,9 +45,11 @@ _atexit.register(_aviso_version)
 SETTINGS = os.path.join(comun.CLAUDE, "settings.json")
 HOOKS = {
     "UserPromptSubmit": os.path.join(AQUI, "medidor.py"),
+    "PostToolUse": os.path.join(AQUI, "medidor.py"),
     "SessionStart": os.path.join(AQUI, "al_abrir.py"),
 }
 NOMBRES = {"UserPromptSubmit": "Medidor (te avisa cuando el chat ya pesa)",
+           "PostToolUse": "Medidor durante el trabajo (por si una sola tarea larga lo llena antes de que escribas)",
            "SessionStart": "Arranque automático (el chat nuevo recoge la nota solo)"}
 
 
@@ -230,12 +232,18 @@ def peso(carpeta):
         print("PESO: sin medir (no encuentro el historial de este chat: pasa en la app de Claude o si este chat "
               "todavía no ha respondido nada). No inventes un número: explica la idea con palabras.")
         return 0
-    inicial, actual, comp = comun.medir(transcript)
+    m = comun.medir_incremental(transcript)
+    actual, comp = m.get("actual"), m.get("comp", 0)
+    inicial = m.get("base") or m.get("inicial")
     if not actual:
         print("PESO: sin medir (este chat todavía no ha respondido nada). No inventes un número.")
         return 0
     veces = actual / inicial if inicial else None
-    compacto = f"; se ha compactado {comp} {'vez' if comp == 1 else 'veces'}" if comp else ""
+    compacto = (f"; Claude Code ya lo resumió solo {comp} {'vez' if comp == 1 else 'veces'} (pierde detalle cada vez)"
+                if comp else "")
+    tope, fuente = comun.compacta_en(m, comun.leer_config())
+    print(f"COMPACTA: Claude Code resume este chat solo cerca de {comun.miles(tope)} tokens ({fuente}); "
+          f"va al {round(actual / tope * 100)} %.")
     if veces is not None and (veces < 1.5 or actual - inicial < 30_000) and not comp:
         print(f"LIGERO: este chat todavía está ligero: cada respuesta lee {comun.miles(actual)} tokens y uno nuevo "
               f"arrancaría con {comun.miles(inicial)} (casi lo mismo). Es normal si acaba de empezar: el relevo "
