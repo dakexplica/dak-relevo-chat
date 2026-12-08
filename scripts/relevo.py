@@ -220,7 +220,7 @@ def preparar(carpeta):
     if sesion:
         est = comun.estado_sesion(sesion)
         oferta, _ = comun.oferta_ultima(transcript)
-        if est.get("nivel") or oferta is not None:
+        if est.get("sugerido") or est.get("nivel") or oferta is not None:
             comun.aprender(sesion, "si", oferta)
     peso(carpeta)
     return 0

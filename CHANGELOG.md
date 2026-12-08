@@ -1,5 +1,11 @@
 # Qué cambió
 
+## 1.3.0
+- **Pregunta en el momento justo, no en un punto fijo.** Ya no avisa al llegar a un porcentaje. Primero mira si cambiar ahorra de verdad, y luego espera un buen momento: acabas de cerrar algo, abres otro tema («ahora…», «otra cosa…») o vuelves después de un rato. Nunca a media tarea ni cuando contestas «sí» o «dale» a lo que va.
+- **Claude decide con lo que ve.** El medidor solo le avisa que *podría* ser buen momento, con los números; si Claude ve que sigues en la misma tarea, no dice nada y el medidor vuelve a mirar después.
+- **«Ahora no» se respeta.** Si dices que no (o ignoras la oferta y sigues), no vuelve a preguntar hasta que algo cambie de verdad: que el chat crezca bastante o que Claude Code lo resuma solo. Cada «no» pide más cambio. Si decides seguir pasados los 400 mil, ya no te persigue en cada tramo.
+- A media tarea solo habla si el chat está a punto de resumirse solo, y entonces no te interrumpe: le dice a Claude que guarde lo importante.
+
 ## 1.2.0
 - **Se adapta al autocompactado nuevo de Claude Code.** Desde diciembre de 2026, Claude Code resume solo los chats de 1 millón cerca de los **400 mil** tokens (antes casi al millón). El medidor esperaba al 45 % de 1 millón y el chat se compactaba antes de que avisara. Ahora mide contra el punto real donde tu chat se compacta: lo lee del aviso de Claude Code, de dónde ya se compactó o de tus chats anteriores (y respeta lo que pongas con `/autocompact`).
 - **Avisa antes:** a ~55 % del camino hasta compactarse (si ya ahorras de verdad) y otra vez a ~75 %, con margen para terminar lo que estás haciendo.

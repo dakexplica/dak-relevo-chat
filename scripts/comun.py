@@ -512,6 +512,15 @@ def aprender(sesion, respuesta, oferta=None):
     paciencia = paciencia + 1 if respuesta == "no" else max(paciencia - 1, 0)
     aprendido["paciencia"] = min(paciencia, 4)
     guardar_config({"aprendido": aprendido})
+    m = est.get("m") or {}
+    if respuesta == "no":
+        # Decidió seguir en ESTE chat: se respeta. No se vuelve a preguntar hasta que algo cambie de verdad
+        # (creció bastante desde aquí, o Claude Code ya lo resumió solo), y cada «no» pide más cambio.
+        est["rechazos"] = int(est.get("rechazos", 0)) + 1
+        est["rechazo_en"] = m.get("actual") or est.get("rechazo_en") or 0
+        est["rechazo_comp"] = m.get("comp", 0)
+    else:
+        est["rechazos"] = 0
     est["contada"] = clave
     est["ofrecido"] = True
     guardar_estado_sesion(sesion, est)

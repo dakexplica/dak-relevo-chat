@@ -1,6 +1,6 @@
 {
   "skill": "dak-relevo-chat",
   "repo": "dakexplica/dak-relevo-chat",
-  "version": "1.2.0",
-  "novedades": "Se adapta al autocompactado nuevo de Claude Code (cerca de 400 mil tokens): te avisa antes de que tu chat se resuma solo, también a media tarea, y vuelve a avisar después de cada compactación."
+  "version": "1.3.0",
+  "novedades": "Más inteligente: te ofrece el relevo en el momento justo (cerraste algo, cambias de tema o vuelves después de un rato), nunca a media tarea, y si dices «ahora no» lo respeta: solo vuelve a preguntar si algo cambió de verdad."
 }
