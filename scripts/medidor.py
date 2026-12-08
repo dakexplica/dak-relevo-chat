@@ -106,7 +106,9 @@ def main():
         if nivel <= est.get("nivel", 0):
             comun.guardar_estado_sesion(sesion, est)
             return
-        prompt, oferta, contesta = "", None, False
+        prompt = ""
+        oferta = None
+        contesta = False
     else:
         prompt = entrada.get("prompt") or ""
         oferta, contesta = comun.oferta_ultima(ruta, prompt)
