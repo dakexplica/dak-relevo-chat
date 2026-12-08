@@ -101,16 +101,14 @@ def main():
     if trabajo and lleno >= p2:
         nivel = 2  # tope: está por compactarse (resumirse solo y perder detalle)
 
+    prompt = entrada.get("prompt") or ""  # a media tarea no hay mensaje de la persona
+    oferta, contesta = None, False
     if durante:
         # A media tarea solo se avisa al subir de nivel (nada de recordatorios en cada paso).
         if nivel <= est.get("nivel", 0):
             comun.guardar_estado_sesion(sesion, est)
             return
-        prompt = ""
-        oferta = None
-        contesta = False
     else:
-        prompt = entrada.get("prompt") or ""
         oferta, contesta = comun.oferta_ultima(ruta, prompt)
     respuesta = clasificar(prompt) if contesta else None
 
